@@ -1,249 +1,249 @@
 {
-  "updatedAt": "2026-10-12",
+  "updatedAt": "2026-10-19",
   "source": "Steam store public endpoints",
   "games": {
     "stardew-valley": {
       "appId": 413150,
       "priceUSD": 14.99,
-      "totalReviews": 1044506,
+      "totalReviews": 1045886,
       "positivePct": 98,
       "reviewScoreDesc": "Overwhelmingly Positive"
     },
     "infinity-nikki": {
       "appId": 3164330,
       "priceUSD": 0,
-      "totalReviews": 10590,
-      "positivePct": 57,
+      "totalReviews": 10618,
+      "positivePct": 58,
       "reviewScoreDesc": "Mixed"
     },
     "palia": {
       "appId": 2707930,
       "priceUSD": 0,
-      "totalReviews": 44756,
+      "totalReviews": 44814,
       "positivePct": 86,
       "reviewScoreDesc": "Very Positive"
     },
     "supermarket-simulator": {
       "appId": 2670630,
       "priceUSD": 19.99,
-      "totalReviews": 84514,
+      "totalReviews": 84635,
       "positivePct": 92,
       "reviewScoreDesc": "Very Positive"
     },
     "webfishing": {
       "appId": 3146520,
       "priceUSD": 4.99,
-      "totalReviews": 70513,
+      "totalReviews": 70517,
       "positivePct": 97,
       "reviewScoreDesc": "Overwhelmingly Positive"
     },
     "fields-of-mistria": {
       "appId": 2142790,
       "priceUSD": 13.99,
-      "totalReviews": 36136,
+      "totalReviews": 36402,
       "positivePct": 97,
       "reviewScoreDesc": "Overwhelmingly Positive"
     },
     "hello-kitty-island-adventure": {
       "appId": 2495100,
       "priceUSD": 39.99,
-      "totalReviews": 12674,
+      "totalReviews": 12753,
       "positivePct": 94,
       "reviewScoreDesc": "Very Positive"
     },
     "dinkum": {
       "appId": 1062520,
       "priceUSD": 19.99,
-      "totalReviews": 29196,
+      "totalReviews": 29220,
       "positivePct": 92,
       "reviewScoreDesc": "Very Positive"
     },
     "unpacking": {
       "appId": 1135690,
       "priceUSD": 19.99,
-      "totalReviews": 41082,
+      "totalReviews": 41130,
       "positivePct": 93,
       "reviewScoreDesc": "Very Positive"
     },
     "a-little-to-the-left": {
       "appId": 1629520,
       "priceUSD": 14.99,
-      "totalReviews": 19367,
+      "totalReviews": 19416,
       "positivePct": 92,
       "reviewScoreDesc": "Very Positive"
     },
     "dredge": {
       "appId": 1562430,
       "priceUSD": 26.99,
-      "totalReviews": 57446,
+      "totalReviews": 57595,
       "positivePct": 96,
       "reviewScoreDesc": "Overwhelmingly Positive"
     },
     "sun-haven": {
       "appId": 1432860,
       "priceUSD": 24.99,
-      "totalReviews": 25640,
+      "totalReviews": 25664,
       "positivePct": 80,
       "reviewScoreDesc": "Very Positive"
     },
     "strange-horticulture": {
       "appId": 1574580,
       "priceUSD": 15.99,
-      "totalReviews": 16247,
+      "totalReviews": 16292,
       "positivePct": 94,
       "reviewScoreDesc": "Very Positive"
     },
     "tiny-glade": {
       "appId": 2198150,
       "priceUSD": 14.99,
-      "totalReviews": 24939,
+      "totalReviews": 24994,
       "positivePct": 97,
       "reviewScoreDesc": "Overwhelmingly Positive"
     },
     "coral-island": {
       "appId": 1158160,
       "priceUSD": 29.99,
-      "totalReviews": 27798,
+      "totalReviews": 27833,
       "positivePct": 89,
       "reviewScoreDesc": "Very Positive"
     },
     "townscaper": {
       "appId": 1291340,
       "priceUSD": 5.99,
-      "totalReviews": 21662,
+      "totalReviews": 21674,
       "positivePct": 95,
       "reviewScoreDesc": "Overwhelmingly Positive"
     },
     "little-kitty-big-city": {
       "appId": 1177980,
       "priceUSD": 24.99,
-      "totalReviews": 13955,
+      "totalReviews": 13991,
       "positivePct": 97,
       "reviewScoreDesc": "Overwhelmingly Positive"
     },
     "rustys-retirement": {
       "appId": 2666510,
       "priceUSD": 6.99,
-      "totalReviews": 14900,
+      "totalReviews": 14920,
       "positivePct": 97,
       "reviewScoreDesc": "Overwhelmingly Positive"
     },
     "tiny-bookshop": {
       "appId": 2133760,
       "priceUSD": 19.99,
-      "totalReviews": 7912,
+      "totalReviews": 7958,
       "positivePct": 96,
       "reviewScoreDesc": "Overwhelmingly Positive"
     },
     "coffee-talk": {
       "appId": 914800,
       "priceUSD": 12.99,
-      "totalReviews": 12645,
+      "totalReviews": 12662,
       "positivePct": 95,
       "reviewScoreDesc": "Very Positive"
     },
     "spirit-city-lofi-sessions": {
       "appId": 2113850,
       "priceUSD": 11.99,
-      "totalReviews": 16935,
+      "totalReviews": 16990,
       "positivePct": 98,
       "reviewScoreDesc": "Overwhelmingly Positive"
     },
     "is-this-seat-taken": {
       "appId": 3035120,
       "priceUSD": 9.99,
-      "totalReviews": 9789,
+      "totalReviews": 9827,
       "positivePct": 97,
       "reviewScoreDesc": "Overwhelmingly Positive"
     },
     "tiny-pasture": {
       "appId": 3167550,
       "priceUSD": 5.99,
-      "totalReviews": 8665,
+      "totalReviews": 8673,
       "positivePct": 92,
       "reviewScoreDesc": "Very Positive"
     },
     "bear-and-breakfast": {
       "appId": 1136370,
       "priceUSD": 19.99,
-      "totalReviews": 5385,
+      "totalReviews": 5391,
       "positivePct": 89,
       "reviewScoreDesc": "Very Positive"
     },
     "starsand-island": {
       "appId": 2966320,
       "priceUSD": 39.99,
-      "totalReviews": 7198,
+      "totalReviews": 7211,
       "positivePct": 76,
       "reviewScoreDesc": "Mostly Positive"
     },
     "lightyear-frontier": {
       "appId": 1677110,
       "priceUSD": 29.99,
-      "totalReviews": 4772,
+      "totalReviews": 4791,
       "positivePct": 84,
       "reviewScoreDesc": "Very Positive"
     },
     "wanderstop": {
       "appId": 1299460,
       "priceUSD": 24.99,
-      "totalReviews": 3270,
+      "totalReviews": 3281,
       "positivePct": 93,
       "reviewScoreDesc": "Very Positive"
     },
     "roots-of-pacha": {
       "appId": 1245560,
       "priceUSD": 24.99,
-      "totalReviews": 4571,
+      "totalReviews": 4577,
       "positivePct": 94,
       "reviewScoreDesc": "Very Positive"
     },
     "moonstone-island": {
       "appId": 1658150,
       "priceUSD": 19.99,
-      "totalReviews": 5104,
+      "totalReviews": 5117,
       "positivePct": 84,
       "reviewScoreDesc": "Very Positive"
     },
     "venba": {
       "appId": 1491670,
       "priceUSD": 14.99,
-      "totalReviews": 3822,
+      "totalReviews": 3856,
       "positivePct": 93,
       "reviewScoreDesc": "Very Positive"
     },
     "botany-manor": {
       "appId": 1425350,
       "priceUSD": 24.99,
-      "totalReviews": 1601,
+      "totalReviews": 1605,
       "positivePct": 95,
       "reviewScoreDesc": "Overwhelmingly Positive"
     },
     "disney-dreamlight-valley": {
       "appId": 1401590,
       "priceUSD": 39.99,
-      "totalReviews": 25056,
+      "totalReviews": 25092,
       "positivePct": 92,
       "reviewScoreDesc": "Very Positive"
     },
     "my-time-at-sandrock": {
       "appId": 1084600,
       "priceUSD": 39.99,
-      "totalReviews": 29153,
+      "totalReviews": 29189,
       "positivePct": 88,
       "reviewScoreDesc": "Very Positive"
     },
     "wylde-flowers": {
       "appId": 1896700,
       "priceUSD": 24.99,
-      "totalReviews": 2777,
+      "totalReviews": 2785,
       "positivePct": 96,
       "reviewScoreDesc": "Overwhelmingly Positive"
     },
     "fae-farm": {
       "appId": 2230110,
       "priceUSD": 29.99,
-      "totalReviews": 3598,
+      "totalReviews": 3604,
       "positivePct": 80,
       "reviewScoreDesc": "Mostly Positive"
     },
@@ -264,64 +264,64 @@
     "a-short-hike": {
       "appId": 1055540,
       "priceUSD": 7.99,
-      "totalReviews": 22877,
+      "totalReviews": 22942,
       "positivePct": 99,
       "reviewScoreDesc": "Overwhelmingly Positive"
     },
     "cozy-grove": {
       "appId": 1458100,
       "priceUSD": 14.99,
-      "totalReviews": 8519,
+      "totalReviews": 8532,
       "positivePct": 89,
       "reviewScoreDesc": "Very Positive"
     },
     "dorfromantik": {
       "appId": 1455840,
       "priceUSD": 13.99,
-      "totalReviews": 29681,
+      "totalReviews": 29700,
       "positivePct": 96,
       "reviewScoreDesc": "Overwhelmingly Positive"
     },
     "potion-craft": {
       "appId": 1210320,
       "priceUSD": 19.99,
-      "totalReviews": 44977,
+      "totalReviews": 45044,
       "positivePct": 93,
       "reviewScoreDesc": "Very Positive"
     },
     "lil-gator-game": {
       "appId": 1586800,
       "priceUSD": 19.99,
-      "totalReviews": 6174,
+      "totalReviews": 6183,
       "positivePct": 99,
       "reviewScoreDesc": "Overwhelmingly Positive"
     },
     "islanders": {
       "appId": 1046030,
       "priceUSD": 4.99,
-      "totalReviews": 16801,
+      "totalReviews": 16810,
       "positivePct": 94,
       "reviewScoreDesc": "Very Positive"
     },
     "bongo-cat": {
       "appId": 3419430,
       "priceUSD": 0,
-      "totalReviews": 112407,
+      "totalReviews": 112922,
       "positivePct": 97,
       "reviewScoreDesc": "Overwhelmingly Positive"
     },
     "ropukas-idle-island": {
       "appId": 3416070,
       "priceUSD": 3.99,
-      "totalReviews": 4335,
+      "totalReviews": 4340,
       "positivePct": 95,
       "reviewScoreDesc": "Overwhelmingly Positive"
     },
     "dressmaker": {
       "appId": 4019220,
       "priceUSD": 14.99,
-      "totalReviews": 13831,
-      "positivePct": 98,
+      "totalReviews": 17027,
+      "positivePct": 99,
       "reviewScoreDesc": "Overwhelmingly Positive"
     }
   }
