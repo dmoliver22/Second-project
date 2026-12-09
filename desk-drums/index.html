@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desk Drums</title>
+<meta name="claude:search" content="A prototype app that turns a desk into a drum kit. Point a phone camera at the desk, let it find and label the objects on it, and give each one a drum sound such as kick, snare or hi-hat. Hit things with pencils: the microphone hears when you hit and the camera sees where. Also works from a single photo as on-screen tap pads.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: backstage and punchy, but precise about what works
+   IDEA: gaffer-tape labels on a stage floor, stuck onto your desk
+   PICTURE: your own desk, live, with coloured tape zones over each object
+   COLOUR and TYPE: drum-shell black, drumhead white, one sparkle red; Archivo
+   LAYOUT: one column, the stage first, controls under the thumb */
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f3,#121110);--ink:light-dark(#171513,#f1eee8);--mut:light-dark(#5b5650,#a8a198);--card:light-dark(#fff,#1d1b19);--line:light-dark(#dcd8d1,#34302c);--red:#e5372a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(4vw,16px)}
+.btn{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:10px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}.btn.ghost{background:none}.btn:disabled{opacity:.5}
+.btn:focus-visible,.chip:focus-visible,.seg button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;padding-top:18px;padding-bottom:10px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.015em}
+#status{color:var(--mut);font-size:14px}
+</style>
+<header class="wrap top"><h1>Desk Drums</h1><span id="status" role="status">Ready when you are</span></header>
+
+<style>
+.hero{border-radius:16px;overflow:hidden;background:#211c18}
+.hero svg{display:block;width:100%;height:auto}
+.lede{font-size:19px;line-height:1.4;margin:18px 0 14px;max-width:34em;text-wrap:pretty}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.msg{color:var(--mut);font-size:15px;max-width:40em;min-height:1.5em}
+.vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+</style>
+<main class="wrap">
+<section id="start">
+  <div class="hero">
+    <svg viewBox="0 0 640 340" role="img" aria-label="A desk seen from above with a mug, a book and pencils, each marked with a coloured drum label">
+      <defs><linearGradient id="wd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2f27"/><stop offset="1" stop-color="#241d18"/></linearGradient></defs>
+      <rect width="640" height="340" fill="url(#wd)"/>
+      <g stroke="#fff" stroke-opacity=".05" stroke-width="2" fill="none"><path d="M0 40 C200 60 420 20 640 46"/><path d="M0 120 C220 140 400 96 640 128"/><path d="M0 220 C180 236 460 200 640 230"/><path d="M0 300 C240 318 380 284 640 310"/></g>
+      <g><rect x="70" y="150" width="200" height="140" rx="6" fill="#000" opacity=".3" transform="translate(6 8)"/><rect x="70" y="150" width="200" height="140" rx="6" fill="#2f5f9e"/><rect x="70" y="150" width="20" height="140" rx="4" fill="#244a7b"/><rect x="118" y="196" width="110" height="10" rx="3" fill="#cfe0f5" opacity=".8"/><rect x="118" y="214" width="74" height="8" rx="3" fill="#cfe0f5" opacity=".5"/></g>
+      <g><circle cx="486" cy="112" r="50" fill="#000" opacity=".3" transform="translate(6 8)"/><rect x="530" y="98" width="34" height="28" rx="14" fill="none" stroke="#ece6dc" stroke-width="10"/><circle cx="486" cy="112" r="50" fill="#ece6dc"/><circle cx="486" cy="112" r="38" fill="#5b3a24"/><ellipse cx="472" cy="98" rx="12" ry="6" fill="#fff" opacity=".18"/></g>
+      <g transform="rotate(-16 430 262)"><rect x="330" y="252" width="210" height="11" rx="2" fill="#f0c43a"/><path d="M540 252 L566 257.5 L540 263Z" fill="#e8cfa6"/><rect x="318" y="252" width="14" height="11" rx="2" fill="#e88a9a"/></g>
+      <g transform="rotate(-24 440 296)"><rect x="344" y="290" width="200" height="11" rx="2" fill="#f0c43a"/><path d="M544 290 L570 295.5 L544 301Z" fill="#e8cfa6"/><rect x="332" y="290" width="14" height="11" rx="2" fill="#e88a9a"/></g>
+      <g fill="none" stroke-width="3" stroke-dasharray="10 7"><rect x="54" y="134" width="232" height="172" rx="14" stroke="#3d9df0"/><rect x="420" y="46" width="166" height="132" rx="14" stroke="#e8b923"/><rect x="300" y="24" width="96" height="96" rx="14" stroke="#e5372a"/></g>
+      <g font-family="Archivo,system-ui,sans-serif" font-weight="700" font-size="17">
+        <rect x="54" y="104" width="136" height="26" rx="7" fill="#3d9df0"/><text x="66" y="123" fill="#fff">book · Snare</text>
+        <rect x="420" y="16" width="118" height="26" rx="7" fill="#e8b923"/><text x="432" y="35" fill="#1a1400">mug · Hi-hat</text>
+        <rect x="300" y="126" width="104" height="26" rx="7" fill="#e5372a"/><text x="312" y="145" fill="#fff">desk · Kick</text>
+      </g>
+    </svg>
+  </div>
+  <p class="lede">Point your phone down at your desk. It finds what's there and labels each thing, and each one becomes a drum. Then hit them with pencils.</p>
+  <div class="row"><button id="goLive" class="btn red" type="button">Start camera and mic</button><label for="file" class="btn">Snap a photo instead</label></div>
+  <p id="startMsg" class="msg"></p>
+</section>
+<input id="file" class="vh" type="file" accept="image/*" capture="environment" tabindex="-1">
+
+<style>
+.stage{position:relative;border-radius:14px;overflow:hidden;background:#000;margin:0 auto;width:100%;aspect-ratio:4/3}
+.stage video,.stage #pic{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ov{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.stage.play #ov{touch-action:manipulation;cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 4px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
+.seg button{font:inherit;font-weight:700;font-size:16px;min-height:40px;padding:6px 18px;border:0;border-radius:999px;background:none;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.hint{color:var(--mut);font-size:15px;margin:6px 0 10px;max-width:46em}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+.panel h2{font-size:16px;margin:0 0 4px}.sub{color:var(--mut);font-size:14px;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.chip::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--c)}
+.chip.on{border-color:var(--c);box-shadow:inset 0 0 0 1.5px var(--c)}
+.srow{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+#zname{flex:1;font:inherit;font-size:16px;font-weight:700;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.meter{position:relative;height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:6px 0 4px}
+#lvl{height:100%;width:0;background:var(--ink)}#thr{position:absolute;top:0;bottom:0;width:3px;background:var(--red)}
+input[type=range]{flex:1;accent-color:var(--red);min-height:44px}
+.last{margin:0;font-size:15px}.note{font-size:15px;border-left:4px solid var(--red);padding:4px 0 4px 12px;color:var(--mut)}
+</style>
+<section id="rig" hidden>
+  <div id="stage" class="stage"><video id="vid" playsinline muted autoplay></video><canvas id="pic" hidden></canvas><canvas id="ov" aria-label="Drum zones over your desk"></canvas></div>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Mode"><button id="mEdit" type="button" class="on" aria-pressed="true">Set up</button><button id="mPlay" type="button" aria-pressed="false">Play</button></div>
+    <button id="scan" class="btn" type="button">Find objects</button>
+    <button id="clear" class="btn ghost" type="button">Clear zones</button>
+    <button id="change" class="btn ghost" type="button">Change source</button>
+  </div>
+  <p id="hint" class="hint"></p>
+  <div id="sheet" class="panel" hidden>
+    <div class="srow"><input id="zname" type="text" maxlength="24" aria-label="Zone name"><button id="zdel" class="btn ghost" type="button">Delete</button></div>
+    <div id="zchips" class="chips"></div>
+  </div>
+  <div id="livePanel" class="panel" hidden>
+    <h2>Microphone</h2>
+    <p class="sub">The red line is the trigger level. Hits should jump past it; room noise shouldn't.</p>
+    <div class="meter"><div id="lvl"></div><div id="thr"></div></div>
+    <label class="srow">Sensitivity <input id="sens" type="range" min="1" max="10" step="1" value="6"></label>
+    <p class="last">Last hit: <b id="last">none yet</b></p>
+  </div>
+  <p id="photoNote" class="note" hidden>Photo mode: tap the zones on screen to play them. To drum on the real desk, this needs the live camera and microphone.</p>
+  <div class="panel"><h2>Bare desk sound</h2><p class="sub">Plays when you hit anywhere outside a zone.</p><div id="dchips" class="chips"></div></div>
+</section>
+
+<style>
+.how{margin:34px 0 10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px 28px}
+.how h2{grid-column:1/-1;font-size:24px;margin:0;line-height:1.1}
+.how h3{font-size:16px;margin:0 0 2px}.how p{margin:0;color:var(--mut);font-size:15px}
+footer{color:var(--mut);font-size:13px;padding:18px 0 36px;border-top:1px solid var(--line);margin-top:28px}
+</style>
+<section class="how">
+  <h2>How it works</h2>
+  <div><h3>The camera works out where</h3><p>It watches which zone has the most movement in the moment of a hit. Keep your other hand still and leave a little space between zones.</p></div>
+  <div><h3>The microphone works out when</h3><p>A stick hit is a sharp click the mic catches within a few milliseconds, much faster than the camera could on its own.</p></div>
+  <div><h3>Set the phone up high</h3><p>Hold it 40–60 cm above the desk, looking down: on a stand, or wedged in a stack of books.</p></div>
+  <div><h3>Wear headphones</h3><p>Otherwise the mic hears the drum sounds from the speaker and can trigger itself. Go easy on laptops and keyboards.</p></div>
+</section>
+<footer>Prototype. Object labels come from YOLOv8n (Ultralytics, GPL-3.0) running in your browser with TensorFlow.js. Your camera and sound stay on your phone.</footer>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const LABELS=["person","bicycle","car","motorcycle","airplane","bus","train","truck","boat","traffic light","fire hydrant","stop sign","parking meter","bench","bird","cat","dog","horse","sheep","cow","elephant","bear","zebra","giraffe","backpack","umbrella","handbag","tie","suitcase","frisbee","skis","snowboard","sports ball","kite","baseball bat","baseball glove","skateboard","surfboard","tennis racket","bottle","wine glass","cup","fork","knife","spoon","bowl","banana","apple","sandwich","orange","broccoli","carrot","hot dog","pizza","donut","cake","chair","couch","potted plant","bed","dining table","toilet","tv","laptop","mouse","remote","keyboard","cell phone","microwave","oven","toaster","sink","refrigerator","book","clock","vase","scissors","teddy bear","hair drier","toothbrush"];
+const SOUNDS=[{id:'kick',n:'Kick',c:'#e5372a',t:'#fff'},{id:'snare',n:'Snare',c:'#3d9df0',t:'#fff'},{id:'hat',n:'Hi-hat',c:'#e8b923',t:'#1a1400'},{id:'tom1',n:'High tom',c:'#27b36f',t:'#04170d'},{id:'tom2',n:'Low tom',c:'#109a9a',t:'#fff'},{id:'crash',n:'Crash',c:'#b25de6',t:'#fff'},{id:'clap',n:'Clap',c:'#f2669b',t:'#2a0614'},{id:'bell',n:'Cowbell',c:'#948e86',t:'#fff'}];
+const S={};SOUNDS.forEach(s=>S[s.id]=s);
+const PREF={cup:'hat','wine glass':'bell',bowl:'bell',bottle:'tom1',book:'snare',laptop:'tom2',keyboard:'clap',mouse:'tom1','cell phone':'clap',remote:'tom2',scissors:'crash',vase:'crash',clock:'bell',tv:'crash','potted plant':'crash',backpack:'tom2',handbag:'tom2',apple:'tom1',orange:'tom1',banana:'clap','sports ball':'tom2','teddy bear':'tom2',spoon:'hat',fork:'hat',knife:'hat'};
+const NICE={'cell phone':'phone',tv:'monitor','wine glass':'glass','sports ball':'ball','potted plant':'plant',cup:'mug'};
+const SKIP=new Set(['person','dining table','chair','couch','bed','bench','car','truck','bus','train','airplane','boat','motorcycle','bicycle','toilet','refrigerator','oven','sink']);
+
+let zones=[],desk='kick',mode='edit',sel=null,src=null,stream=null,seq=1,mapDirty=true,drag=null;
+const flashes=new Map();
+const stage=$('stage'),vid=$('vid'),pic=$('pic'),ov=$('ov'),ctx=ov.getContext('2d');
+let W=0,H=0,dpr=1;
+const status=t=>{$('status').textContent=t};
+const cur=()=>zones.find(z=>z.id===sel);
+
+/* ---------- sound ---------- */
+let ac=null,out=null,nbuf=null;
+function ensureAC(){
+  try{
+    if(!ac){
+      ac=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+      const comp=ac.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=4;
+      out=ac.createGain();out.gain.value=.8;out.connect(comp);comp.connect(ac.destination);
+      nbuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);
+      const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    }
+    if(ac.state!=='running')ac.resume().catch(()=>{});
+    return true;
+  }catch(e){return false}
+}
+function env(t,peak,dur){const n=ac.createGain();n.gain.setValueAtTime(peak,t);n.gain.exponentialRampToValueAtTime(.0008,t+dur);n.connect(out);return n}
+function nz(t,dur,type,f,q,peak){const s=ac.createBufferSource();s.buffer=nbuf;const fl=ac.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;s.connect(fl);fl.connect(env(t,peak,dur));s.start(t,Math.random()*.4);s.stop(t+dur+.05)}
+function tone(t,f0,f1,dur,peak,type,fd){const o=ac.createOscillator();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+(fd||dur*.5));o.connect(env(t,peak,dur));o.start(t);o.stop(t+dur+.05)}
+const SYN={
+  kick:(t,v)=>{tone(t,160,42,.45,v,'sine',.12);nz(t,.02,'highpass',2000,.7,v*.3)},
+  snare:(t,v)=>{nz(t,.2,'highpass',1400,.7,v*.75);tone(t,220,170,.12,v*.5,'triangle')},
+  hat:(t,v)=>nz(t,.06,'highpass',7500,.8,v*.6),
+  tom1:(t,v)=>tone(t,260,170,.32,v*.9,'sine',.2),
+  tom2:(t,v)=>tone(t,160,95,.45,v*.95,'sine',.25),
+  crash:(t,v)=>{nz(t,1.4,'highpass',4500,.6,v*.5);nz(t,.6,'bandpass',9000,1,v*.3)},
+  clap:(t,v)=>{for(const d of [0,.011,.022])nz(t+d,.012,'bandpass',1400,1.2,v*.7);nz(t+.03,.18,'bandpass',1400,1.2,v*.55)},
+  bell:(t,v)=>{for(const f of [545,815]){const o=ac.createOscillator();o.type='square';o.frequency.value=f;const b=ac.createBiquadFilter();b.type='bandpass';b.frequency.value=800;b.Q.value=2;o.connect(b);b.connect(env(t,v*.35,.3));o.start(t);o.stop(t+.35)}}
+};
+function play(id,v){if(!ensureAC())return;SYN[id](ac.currentTime+.003,clamp(v,.25,1))}
+function trigger(z,v){
+  const sid=z?z.s:desk;play(sid,v);flashes.set(z?z.id:'desk',performance.now());
+  $('last').textContent=(z?z.name:'bare desk')+' → '+S[sid].n;
+}
+
+/* ---------- drawing ---------- */
+function fit(){const r=stage.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;ov.width=Math.max(1,Math.round(W*dpr));ov.height=Math.max(1,Math.round(H*dpr))}
+const stageObserver=new ResizeObserver(fit);stageObserver.observe(stage);
+function rr(x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
+function draw(now){
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  const df=flashes.get('desk');
+  if(df&&now-df<240){ctx.globalAlpha=.35*(1-(now-df)/240);ctx.fillStyle=S[desk].c;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
+  const order=[...zones].sort((a,b)=>b.w*b.h-a.w*a.h);
+  ctx.font='700 13px Archivo,system-ui,sans-serif';ctx.textBaseline='middle';
+  for(const z of order){
+    const s=S[z.s],x=z.x*W,y=z.y*H,w=z.w*W,h=z.h*H,on=z.id===sel,f=flashes.get(z.id),k=f?Math.max(0,1-(now-f)/240):0;
+    ctx.globalAlpha=.14+.55*k;ctx.fillStyle=s.c;rr(x,y,w,h,10);ctx.fill();ctx.globalAlpha=1;
+    ctx.lineWidth=on?3.5:2;ctx.strokeStyle=s.c;ctx.setLineDash(on||mode==='play'?[]:[8,6]);rr(x,y,w,h,10);ctx.stroke();ctx.setLineDash([]);
+    const t=z.name+' · '+s.n,tw=ctx.measureText(t).width+14,lx=clamp(x,2,Math.max(2,W-tw-2)),ly=y>26?y-24:y+4;
+    ctx.fillStyle=s.c;rr(lx,ly,tw,21,6);ctx.fill();ctx.fillStyle=s.t;ctx.fillText(t,lx+7,ly+11);
+    if(on&&mode==='edit'){ctx.beginPath();ctx.arc(x+w,y+h,10,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=s.c;ctx.stroke()}
+  }
+  if(drag&&drag.k==='new'){const a=drag.p0,b=drag.p1;ctx.setLineDash([6,4]);ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.strokeRect(Math.min(a.x,b.x)*W,Math.min(a.y,b.y)*H,Math.abs(a.x-b.x)*W,Math.abs(a.y-b.y)*H);ctx.setLineDash([])}
+}
+
+/* ---------- zones & UI ---------- */
+function nextSound(pref){
+  const used=new Set(zones.map(z=>z.s).concat(desk));
+  if(pref&&!used.has(pref))return pref;
+  const f=SOUNDS.find(s=>!used.has(s.id));
+  return f?f.id:(pref||SOUNDS[1+zones.length%7].id);
+}
+function chipsHTML(on){return SOUNDS.map(s=>`<button type="button" class="chip${s.id===on?' on':''}" data-s="${s.id}" style="--c:${s.c}" aria-pressed="${s.id===on}">${s.n}</button>`).join('')}
+function renderSheet(){
+  const z=cur();$('sheet').hidden=!z||mode!=='edit';
+  if(z){if(document.activeElement!==$('zname'))$('zname').value=z.name;$('zchips').innerHTML=chipsHTML(z.s)}
+  $('dchips').innerHTML=chipsHTML(desk);
+}
+function setMode(m){
+  mode=m;if(m==='play')sel=null;
+  $('mEdit').classList.toggle('on',m==='edit');$('mPlay').classList.toggle('on',m==='play');
+  $('mEdit').setAttribute('aria-pressed',m==='edit');$('mPlay').setAttribute('aria-pressed',m==='play');
+  stage.classList.toggle('play',m==='play');renderSheet();
+  $('hint').textContent=m==='play'
+    ?(src==='live'?'Hit things on your desk. The mic hears when, the camera sees where. You can also tap the screen to test.':'Tap a zone to play it. Tap outside the zones for the bare-desk sound.')
+    :'Tap "Find objects" to label what\'s on the desk, or drag on the picture to mark a zone yourself. Tap a zone to rename it or change its sound; drag it to move it; drag its corner dot to resize.';
+}
+function show(w,h){
+  stage.style.aspectRatio=w+' / '+h;stage.style.width=`min(100%, calc(70vh * ${(w/h).toFixed(4)}))`;
+  $('start').hidden=true;$('rig').hidden=false;$('livePanel').hidden=src!=='live';$('photoNote').hidden=src!=='photo';
+  zones=[];sel=null;mapDirty=true;fit();setMode('edit');
+}
+function pt(e){const r=ov.getBoundingClientRect();return{x:clamp((e.clientX-r.left)/r.width,0,1),y:clamp((e.clientY-r.top)/r.height,0,1)}}
+function hit(p){let b=null;for(const z of zones)if(p.x>=z.x&&p.x<=z.x+z.w&&p.y>=z.y&&p.y<=z.y+z.h&&(!b||z.w*z.h<b.w*b.h))b=z;return b}
+ov.addEventListener('pointerdown',e=>{
+  ensureAC();const p=pt(e);
+  if(mode==='play'){trigger(hit(p),.85);return}
+  e.preventDefault();try{ov.setPointerCapture(e.pointerId)}catch(_){}
+  const s=cur();
+  if(s&&Math.hypot((s.x+s.w-p.x)*W,(s.y+s.h-p.y)*H)<24)drag={k:'size',z:s,p0:p,o:{...s}};
+  else{const z=hit(p);drag=z?{k:'move',z,p0:p,o:{...z},moved:false}:{k:'new',p0:p,p1:p}}
+});
+ov.addEventListener('pointermove',e=>{
+  if(!drag)return;const p=pt(e),dx=p.x-drag.p0.x,dy=p.y-drag.p0.y,z=drag.z;
+  if(drag.k==='new')drag.p1=p;
+  else if(drag.k==='move'){if(Math.hypot(dx*W,dy*H)>6)drag.moved=true;if(drag.moved){z.x=clamp(drag.o.x+dx,0,1-z.w);z.y=clamp(drag.o.y+dy,0,1-z.h);mapDirty=true}}
+  else{z.w=clamp(drag.o.w+dx,.04,1-z.x);z.h=clamp(drag.o.h+dy,.04,1-z.y);mapDirty=true}
+});
+function endDrag(){
+  if(!drag)return;const d=drag;drag=null;
+  if(d.k==='new'){
+    const x=Math.min(d.p0.x,d.p1.x),y=Math.min(d.p0.y,d.p1.y),w=Math.abs(d.p1.x-d.p0.x),h=Math.abs(d.p1.y-d.p0.y);
+    if(w>.04&&h>.04){const z={id:seq++,name:'zone '+(zones.length+1),x,y,w,h,s:nextSound()};zones.push(z);sel=z.id;mapDirty=true;play(z.s,.8)}
+    else sel=null;
+  }else if(d.k==='move'&&!d.moved){sel=sel===d.z.id?null:d.z.id;if(sel)play(d.z.s,.7)}
+  renderSheet();
+}
+ov.addEventListener('pointerup',endDrag);ov.addEventListener('pointercancel',endDrag);
+$('zchips').addEventListener('click',e=>{const b=e.target.closest('[data-s]'),z=cur();if(!b||!z)return;z.s=b.dataset.s;play(z.s,.9);renderSheet()});
+$('dchips').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;desk=b.dataset.s;play(desk,.9);renderSheet()});
+$('zname').addEventListener('input',e=>{const z=cur();if(z)z.name=e.target.value.trim().slice(0,24)||'zone'});
+$('zdel').addEventListener('click',()=>{zones=zones.filter(z=>z.id!==sel);sel=null;mapDirty=true;renderSheet()});
+$('clear').addEventListener('click',()=>{zones=[];sel=null;mapDirty=true;renderSheet();status('Zones cleared')});
+$('mEdit').addEventListener('click',()=>setMode('edit'));
+$('mPlay').addEventListener('click',()=>{ensureAC();setMode('play')});
+
+/* ---------- sources ---------- */
+function stopStream(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}vid.srcObject=null}
+$('change').addEventListener('click',()=>{stopStream();src=null;zones=[];sel=null;$('rig').hidden=true;$('start').hidden=false;$('startMsg').textContent='';status('Ready when you are')});
+$('goLive').addEventListener('click',async()=>{
+  ensureAC();$('startMsg').textContent='Asking for the camera and microphone…';
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('unavailable');
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:640},height:{ideal:480}},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  }catch(err){
+    $('startMsg').textContent="This window won't share the camera or microphone, so live drumming can't start here. Snap a photo to try the labelling and on-screen pads, or open this page in your phone's own browser (Safari or Chrome) for the full thing.";
+    status('Camera blocked');return;
+  }
+  vid.srcObject=stream;vid.hidden=false;pic.hidden=true;
+  try{await vid.play()}catch(_){}
+  if(!vid.videoWidth)await new Promise(r=>vid.addEventListener('loadedmetadata',r,{once:true}));
+  src='live';show(vid.videoWidth,vid.videoHeight);status('Live: camera and mic on');
+  $('startMsg').textContent='';await startMic(stream);
+});
+vid.addEventListener('resize',()=>{if(src==='live'&&vid.videoWidth){stage.style.aspectRatio=vid.videoWidth+' / '+vid.videoHeight;mapDirty=true}});
+$('file').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;ensureAC();
+  const im=new Image();
+  im.onload=()=>{
+    const k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight));
+    pic.width=Math.round(im.naturalWidth*k);pic.height=Math.round(im.naturalHeight*k);
+    pic.getContext('2d').drawImage(im,0,0,pic.width,pic.height);URL.revokeObjectURL(im.src);
+    stopStream();src='photo';vid.hidden=true;pic.hidden=false;show(pic.width,pic.height);status('Photo loaded');
+  };
+  im.onerror=()=>{$('startMsg').textContent="Couldn't open that photo. Try a JPEG or PNG."};
+  im.src=URL.createObjectURL(f);e.target.value='';
+});
+
+/* ---------- microphone: when ---------- */
+let avg=0,lastHit=0,peakShow=0,thr=.07;
+const setThr=()=>{thr=.5*Math.pow(.72,+$('sens').value)};setThr();
+$('sens').addEventListener('input',setThr);
+function onBlock(rms,pk){
+  const now=performance.now();peakShow=Math.max(peakShow*.993,pk);
+  const prev=avg;avg=avg*.96+rms*.04;
+  if(mode==='play'&&now-lastHit>85&&pk>thr&&rms>prev*3+.002){lastHit=now;trigger(pick(now),.35+pk*1.4)}
+}
+async function startMic(st){
+  const node=ac.createMediaStreamSource(st),mute=ac.createGain();mute.gain.value=0;mute.connect(ac.destination);
+  const code="class O extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c){let s=0,p=0;for(let k=0;k<c.length;k++){const v=c[k];s+=v*v;const a=v<0?-v:v;if(a>p)p=a}this.port.postMessage([Math.sqrt(s/c.length),p])}return true}}registerProcessor('onset-meter',O)";
+  try{
+    const url=URL.createObjectURL(new Blob([code],{type:'application/javascript'}));
+    await ac.audioWorklet.addModule(url);
+    const n=new AudioWorkletNode(ac,'onset-meter');n.port.onmessage=e=>onBlock(e.data[0],e.data[1]);
+    node.connect(n);n.connect(mute);
+  }catch(_){
+    const sp=ac.createScriptProcessor(256,1,1);
+    sp.onaudioprocess=e=>{const c=e.inputBuffer.getChannelData(0);for(let o=0;o<c.length;o+=128){let s=0,p=0;for(let k=o;k<o+128;k++){const v=c[k];s+=v*v;const a=Math.abs(v);if(a>p)p=a}onBlock(Math.sqrt(s/128),p)}};
+    node.connect(sp);sp.connect(mute);
+  }
+}
+
+/* ---------- camera motion: where ---------- */
+const mc=document.createElement('canvas'),mx=mc.getContext('2d',{willReadFrequently:true});
+const MW=120;let MH=90,prevG=null,zmap=null,areas=new Float32Array(1);const hist=[];
+function buildMap(){
+  MH=Math.max(1,Math.round(MW*(vid.videoHeight||3)/(vid.videoWidth||4)));mc.width=MW;mc.height=MH;
+  zmap=new Int16Array(MW*MH).fill(-1);
+  const order=zones.map((z,i)=>[z,i]).sort((a,b)=>b[0].w*b[0].h-a[0].w*a[0].h);
+  for(const [z,i] of order){
+    const x0=clamp(Math.floor(z.x*MW),0,MW),x1=clamp(Math.ceil((z.x+z.w)*MW),0,MW),y0=clamp(Math.floor(z.y*MH),0,MH),y1=clamp(Math.ceil((z.y+z.h)*MH),0,MH);
+    for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)zmap[y*MW+x]=i;
+  }
+  areas=new Float32Array(zones.length+1);for(const v of zmap)areas[v<0?zones.length:v]++;
+  prevG=null;hist.length=0;mapDirty=false;
+}
+function motion(now){
+  if(mapDirty)buildMap();
+  mx.drawImage(vid,0,0,MW,MH);
+  const d=mx.getImageData(0,0,MW,MH).data,n=MW*MH,g=new Uint8Array(n),k=zones.length,cnt=new Float32Array(k+1);
+  for(let i=0;i<n;i++){const v=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8;g[i]=v;if(prevG&&Math.abs(v-prevG[i])>24){const z=zmap[i];cnt[z<0?k:z]++}}
+  if(prevG){for(let i=0;i<=k;i++)cnt[i]=areas[i]?cnt[i]/areas[i]:0;hist.push({t:now,v:cnt});while(hist.length&&hist[0].t<now-450)hist.shift()}
+  prevG=g;
+}
+function pick(now){
+  const k=zones.length,sc=new Float32Array(k+1);
+  for(const h of hist){if(h.t<now-320||h.v.length!==k+1)continue;const w=1+(h.t-now+320)/320;for(let i=0;i<=k;i++)sc[i]+=h.v[i]*w}
+  let b=-1,bv=0;for(let i=0;i<k;i++)if(sc[i]>bv){bv=sc[i];b=i}
+  return b>=0&&bv>.03&&bv>sc[k]*1.3?zones[b]:null;
+}
+
+/* ---------- object finder ---------- */
+let model=null;
+async function loadModel(){
+  const get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error('Could not download '+u);return r};
+  const meta=await (await get('yolov8n_web_model/model.json')).json();
+  const parts=[];let total=0;
+  for(let i=1;i<=meta.parts;i++){
+    const t=await (await get(`yolov8n_web_model/weights-${i}.txt`)).text(),bin=atob(t),u8=new Uint8Array(bin.length);
+    for(let j=0;j<bin.length;j++)u8[j]=bin.charCodeAt(j);
+    parts.push(u8);total+=u8.length;status('Downloading the object finder… '+Math.round(i/meta.parts*100)+'%');
+  }
+  const all=new Uint8Array(total);let o=0;for(const p of parts){all.set(p,o);o+=p.length}
+  return tf.loadGraphModel(tf.io.fromMemory({modelTopology:meta.modelTopology,weightSpecs:meta.weightSpecs,weightData:all.buffer,format:meta.format,generatedBy:meta.generatedBy,convertedBy:meta.convertedBy,signature:meta.signature}));
+}
+function loadScript(u){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>rej(new Error('Could not load '+u));document.head.appendChild(s)})}
+async function detect(source){
+  const w=source.videoWidth||source.width,h=source.videoHeight||source.height,m=Math.max(w,h);
+  const [boxes,scores,classes]=tf.tidy(()=>{
+    const img=tf.browser.fromPixels(source);
+    const inp=tf.image.resizeBilinear(img.pad([[0,m-h],[0,m-w],[0,0]]),[640,640]).div(255).expandDims(0);
+    const r=model.execute(inp).transpose([0,2,1]).squeeze([0]);
+    const cx=r.slice([0,0],[-1,1]),cy=r.slice([0,1],[-1,1]),bw=r.slice([0,2],[-1,1]),bh=r.slice([0,3],[-1,1]);
+    const x1=cx.sub(bw.div(2)),y1=cy.sub(bh.div(2));
+    const sc=r.slice([0,4],[-1,80]);
+    return [tf.concat([y1,x1,y1.add(bh),x1.add(bw)],1),sc.max(1),sc.argMax(1)];
+  });
+  const keep=await tf.image.nonMaxSuppressionAsync(boxes,scores,20,.45,.3);
+  const [bb,ss,cc]=await Promise.all([tf.gather(boxes,keep).array(),tf.gather(scores,keep).array(),tf.gather(classes,keep).array()]);
+  tf.dispose([boxes,scores,classes,keep]);
+  const f=m/640;
+  return bb.map((b,i)=>({cls:LABELS[cc[i]],score:ss[i],y1:b[0]*f/h,x1:b[1]*f/w,y2:b[2]*f/h,x2:b[3]*f/w}));
+}
+function addDetections(ds){
+  zones=zones.filter(z=>!z.auto);const seen={};let n=0;
+  for(const d of ds.sort((a,b)=>b.score-a.score)){
+    if(SKIP.has(d.cls)||n>=8)continue;
+    const x=clamp(d.x1,0,1),y=clamp(d.y1,0,1),w=clamp(d.x2,0,1)-x,h=clamp(d.y2,0,1)-y;
+    if(w<.03||h<.03||w*h>.8)continue;
+    const nm=NICE[d.cls]||d.cls;seen[nm]=(seen[nm]||0)+1;
+    zones.push({id:seq++,name:nm+(seen[nm]>1?' '+seen[nm]:''),x,y,w,h,s:nextSound(PREF[d.cls]),auto:true});n++;
+  }
+  sel=null;mapDirty=true;renderSheet();return n;
+}
+$('scan').addEventListener('click',async()=>{
+  const btn=$('scan');btn.disabled=true;ensureAC();
+  try{
+    if(!window.tf){status('Loading the object finder…');await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js')}
+    if(!model){
+      status('Downloading the object finder… 0%');
+      model=await loadModel();
+      status('Warming up…');tf.tidy(()=>{model.execute(tf.zeros([1,640,640,3]))});
+    }
+    status('Looking at your desk…');
+    const ds=await detect(src==='live'?vid:pic);const n=addDetections(ds);
+    status(n?`Found ${n}: `+zones.filter(z=>z.auto).map(z=>z.name).join(', '):'No objects recognised');
+    $('hint').textContent=n?'Each thing now has a drum. Tap one to change its sound, then switch to Play.':'Nothing I know showed up. Drag on the picture to mark zones yourself; mugs, books, bottles and phones are recognised best.';
+  }catch(err){status('Object finder failed: '+(err&&err.message||err))}
+  btn.disabled=false;
+});
+
+/* ---------- loop ---------- */
+let lastVT=-1;
+const pos=x=>clamp((20*Math.log10(Math.max(x,1e-4))+50)/50,0,1);
+function loop(now){
+  if(src==='live'&&vid.readyState>=2&&vid.currentTime!==lastVT){lastVT=vid.currentTime;try{motion(now)}catch(_){}}
+  if(src){draw(now);if(src==='live'){$('lvl').style.width=(pos(peakShow)*100).toFixed(1)+'%';$('thr').style.left='calc('+(pos(thr)*100).toFixed(1)+'% - 1px)'}}
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+renderSheet();
+}
+</script>
+</body>
+</html>
